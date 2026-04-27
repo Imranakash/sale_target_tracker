@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_target_list" model="ir.ui.view">
+        <field name="name">sale.target.list</field>
+        <field name="model">sale.target</field>
+        <field name="arch" type="xml">
+            <list string="Sales Target Tracker">
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="period_type"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="target_amount" sum="Total Target"/>
+                <field name="achieved_amount" sum="Total Achievement"/>
+                <field name="achievement_percent" widget="percentage"/>
+                <field name="commission_amount" sum="Total Commission"/>
+                <field name="state" widget="badge" decoration-info="state == 'active'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_target_graph" model="ir.ui.view">
+        <field name="name">sale.target.graph</field>
+        <field name="model">sale.target</field>
+        <field name="arch" type="xml">
+            <graph string="Sales Achievement Analysis" type="pie" sample="1">
+                <field name="user_id"/>
+                <field name="achieved_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_sale_target_form" model="ir.ui.view">
+        <field name="name">sale.target.form</field>
+        <field name="model">sale.target</field>
+        <field name="arch" type="xml">
+            <form string="Sales Target">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="team_id"/>
+                            <field name="period_type"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="target_amount"/>
+                        </group>
+                    </group>
+                    <group string="Calculated Results">
+                        <group>
+                            <field name="achieved_amount" readonly="1"/>
+                            <field name="achievement_percent" widget="percentage" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="commission_amount" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_target" model="ir.actions.act_window">
+        <field name="name">Sales Targets</field>
+        <field name="res_model">sale.target</field>
+        <field name="view_mode">list,graph,form</field>
+    </record>
+
+    <menuitem id="menu_sale_target_root"
+              name="Sales Targets"
+              parent="sale.menu_sale_config"
+              action="action_sale_target"
+              sequence="10"/>
+</odoo>
