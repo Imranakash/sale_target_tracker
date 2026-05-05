@@ -27,7 +27,8 @@
 
                         </group>
                         <group>
-                            <field name="company_id" readonly="state == 'confirmed'"/>
+<!--                            <field name="company_id" readonly="state == 'confirmed'"/>-->
+                            <field name="company_id" readonly="1" options="{'no_open': True, 'no_create': True}"/>
                             <field name="total_target"/>
                             <field name="total_achieved"/>
                         </group>
@@ -41,7 +42,7 @@
                                     <field name="target_amount" sum="Total Target"/>
                                     <field name="achieved_amount" sum="Total Achieved"/>
                                     <field name="achievement_percent" widget="progressbar"/>
-                                    <field name="commission_amount" sum="Total Commission"/>
+<!--                                    <field name="commission_amount" sum="Total Commission"/>-->
                                 </list>
                             </field>
                         </page>
@@ -73,57 +74,55 @@
     </record>
 
 
-    <record id="view_sale_target_kanban" model="ir.ui.view">
-        <field name="name">sale.target.kanban</field>
-        <field name="model">sale.target</field>
-        <field name="arch" type="xml">
-            <kanban default_group_by="period_type" class="o_kanban_mobile">
-                <field name="name"/>
-                <field name="total_target"/>
-                <field name="total_achieved"/>
-                <field name="total_achievement_percent"/>
-                <templates>
-                    <t t-name="card">
-                        <div class="oe_kanban_global_click shadow-sm border-0 p-3">
-                            <div class="row">
-                                <div class="col-8">
-                                    <div class="mb-2">
-                                        <strong class="o_kanban_record_title" style="font-size: 16px;">
-                                            <field name="name"/>
-                                        </strong>
-                                    </div>
-                                    <div class="text-muted mb-2">
+<record id="view_sale_target_kanban" model="ir.ui.view">
+    <field name="name">sale.target.kanban</field>
+    <field name="model">sale.target</field>
+    <field name="arch" type="xml">
+        <kanban default_group_by="period_type" class="o_kanban_mobile">
+            <field name="name"/>
+            <field name="date_from"/>
+            <field name="date_to"/>
+            <field name="total_target"/>
+            <field name="total_achieved"/>
+            <field name="total_achievement_percent"/>
+            <templates>
+                <t t-name="card">
+                    <div class="oe_kanban_global_click shadow-sm border-0 p-3 mb-2 bg-white">
+                        <div class="o_kanban_record_top mb-2">
+                            <strong class="o_kanban_record_title text-primary" style="font-size: 1.1rem;">
+                                <field name="name"/>
+                            </strong>
+                        </div>
+                        <div class="o_kanban_record_body">
+                            <div class="row align-items-center">
+                                <div class="col-6">
+                                    <div class="text-muted small mb-2">
                                         <i class="fa fa-calendar me-1"/>
-                                        <field name="date_from"/>
-                                        -
-                                        <field name="date_to"/>
+                                        <field name="date_from"/> - <field name="date_to"/>
                                     </div>
-                                    <div class="mt-2">
-                                        <div class="d-flex justify-content-between">
-                                            <span>Target:</span>
-                                            <span class="fw-bold">
-                                                <field name="total_target"/>
-                                            </span>
+                                    <div style="font-size: 0.9rem;">
+                                        <div class="mb-1">
+                                            <span class="text-muted">Target: </span>
+                                            <span class="fw-bold"><field name="total_target"/></span>
                                         </div>
-                                        <div class="d-flex justify-content-between text-primary">
-                                            <span>Achieved:</span>
-                                            <span class="fw-bold">
-                                                <field name="total_achieved"/>
-                                            </span>
+                                        <div>
+                                            <span class="text-muted">Achieved: </span>
+                                            <span class="fw-bold text-success"><field name="total_achieved"/></span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-4 d-flex align-items-center justify-content-center">
-                                    <field name="total_achievement_percent" widget="gauge"
-                                           options="{'max_field': '100', 'style': 'width: 70px; height: 70px;'}"/>
+                                <div class="col-6 text-center">
+                                    <div class="small fw-bold mb-1 text-muted">Achievement</div>
+                                    <field name="total_achievement_percent" widget="progressbar" options="{'max_value': 100}"/>
                                 </div>
                             </div>
                         </div>
-                    </t>
-                </templates>
-            </kanban>
-        </field>
-    </record>
+                    </div>
+                </t>
+            </templates>
+        </kanban>
+    </field>
+</record>
 
 
     <record id="action_sale_target_full_final" model="ir.actions.act_window">
@@ -132,6 +131,13 @@
         <field name="view_mode">list,kanban,form</field>
     </record>
 
-    <menuitem id="menu_sale_target_full_final" name="Sales Targets"
-              parent="sale.menu_sale_config" action="action_sale_target_full_final" sequence="10"/>
+<!--    <menuitem id="menu_sale_target_full_final" name="Sales Targets"-->
+<!--              parent="sale.menu_sale_config" action="action_sale_target_full_final" sequence="10"/>-->
+
+    <menuitem id="menu_sale_target_full_final"
+          name="Sales Targets"
+          parent="sale.menu_sale_config"
+          action="action_sale_target_full_final"
+          sequence="10"
+          groups="sales_team.group_sale_manager"/>
 </odoo>

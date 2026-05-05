@@ -1,7 +1,7 @@
 from odoo import models, fields, api
 from datetime import date
 import calendar
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError,UserError
 from dateutil.relativedelta import relativedelta
 
 class SaleTarget(models.Model):
@@ -17,7 +17,7 @@ class SaleTarget(models.Model):
         ('yearly', 'Yearly')
     ], string="Period Type", default='monthly', required=True)
 
-    company_id = fields.Many2one('res.company', string='Company', required=True,
+    company_id = fields.Many2one('res.company', string='Company', required=True,readonly=True,
                                  default=lambda self: self.env.company)
 
     date_from = fields.Date(string="From Date", required=True)
@@ -34,6 +34,12 @@ class SaleTarget(models.Model):
         ('cancel', 'Cancelled'),
     ], string='Status', default='draft', tracking=True)
 
+    def unlink(self):
+        for record in self:
+            if record.state == 'confirmed':
+                raise UserError("It is not possible to delete a record in the confirmed state.")
+        return super(SaleTarget, self).unlink()
+
 
     def action_confirm(self):
         for rec in self:
@@ -47,32 +53,23 @@ class SaleTarget(models.Model):
         for rec in self:
             rec.state = 'draft'
 
+
     @api.depends('period_type', 'date_from', 'date_to')
     def _compute_name(self):
         for rec in self:
             period = dict(self._fields['period_type'].selection).get(rec.period_type, '')
             rec.name = f"Sales Target - {period} ({rec.date_from} to {rec.date_to})"
 
-    @api.onchange('period_type')
-    def _onchange_period_type(self):
-        today = fields.Date.today()
-        year = today.year
-        month = today.month
-        if self.period_type == 'monthly':
-            self.date_from = today.replace(day=1)
-            last_day = calendar.monthrange(year, month)[1]
-            self.date_to = today.replace(day=last_day)
-        elif self.period_type == 'quarterly':
-            if 1 <= month <= 3:
-                self.date_from = date(year, 1, 1); self.date_to = date(year, 3, 31)
-            elif 4 <= month <= 6:
-                self.date_from = date(year, 4, 1); self.date_to = date(year, 6, 30)
-            elif 7 <= month <= 9:
-                self.date_from = date(year, 7, 1); self.date_to = date(year, 9, 30)
-            else:
-                self.date_from = date(year, 10, 1); self.date_to = date(year, 12, 31)
-        elif self.period_type == 'yearly':
-            self.date_from = date(year, 1, 1); self.date_to = date(year, 12, 31)
+    @api.onchange('date_from', 'period_type')
+    def _onchange_dates(self):
+
+        if self.date_from and self.period_type:
+            if self.period_type == 'monthly':
+                self.date_to = self.date_from + relativedelta(months=1, days=-1)
+            elif self.period_type == 'quarterly':
+                self.date_to = self.date_from + relativedelta(months=3, days=-1)
+            elif self.period_type == 'yearly':
+                self.date_to = self.date_from + relativedelta(years=1, days=-1)
 
     @api.depends('line_ids.target_amount', 'line_ids.achieved_amount')
     def _compute_totals(self):
@@ -85,7 +82,7 @@ class SaleTarget(models.Model):
         for rec in self:
             if rec.total_target > 0:
                 percent = (rec.total_achieved / rec.total_target) * 100
-                rec.total_achievement_percent = min(percent, 100)
+                rec.total_achievement_percent = min(round(percent, 2), 100)
             else:
                 rec.total_achievement_percent = 0.0
 
