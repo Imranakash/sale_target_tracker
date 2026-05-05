@@ -24,9 +24,9 @@ class SaleTarget(models.Model):
     date_to = fields.Date(string="To Date", required=True)
 
     line_ids = fields.One2many('sale.target.line', 'target_id', string="Target Lines")
-    total_target = fields.Float(string="Total Target", compute="_compute_totals", store=True)
-    total_achieved = fields.Float(string="Total Achievement", compute="_compute_totals", store=True)
-    total_achievement_percent = fields.Float(string="Total Achievement (%)", compute="_compute_total_percent", store=True)
+    total_target = fields.Float(string="Total Target", compute="_compute_totals")
+    total_achieved = fields.Float(string="Total Achievement", compute="_compute_totals")
+    total_achievement_percent = fields.Float(string="Total Achievement (%)", compute="_compute_total_percent")
 
     state = fields.Selection([
         ('draft', 'Draft'),

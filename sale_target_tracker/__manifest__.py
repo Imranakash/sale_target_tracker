@@ -6,7 +6,7 @@
     'depends': ['sale_management', 'account', 'sales_team', 'mail'],
     'data': [
         'security/ir.model.access.csv',
-        'views/sale_commission_tier_views.xml',
+        # 'views/sale_commission_tier_views.xml',
         'views/sale_target_views.xml',
     ],
     'installable': True,
